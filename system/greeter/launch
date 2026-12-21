@@ -1,0 +1,7 @@
+#!/bin/sh
+# The compositor runs this as the unprivileged greeter account.
+if IFS= read -r username < /etc/greetd/mocha/username &&
+    /usr/bin/python3 -I /etc/greetd/mocha/greeter.py --user "$username"; then
+    exit 0
+fi
+exec /usr/bin/noctalia-greeter

@@ -1,0 +1,1116 @@
+# =============================================================================
+# STARSHIP
+# Catppuccin Mocha
+#
+# Objetivos:
+#   - Programación
+#   - Git
+#   - Windows / Linux
+#   - SSH / múltiples servidores
+#   - Docker / Terraform / DevOps
+#   - Prompt minimalista de dos líneas
+# =============================================================================
+
+"$schema" = "https://starship.rs/config-schema.json"
+
+palette = "catppuccin_mocha"
+
+# No añadimos una línea vacía entre prompts.
+add_newline = false
+
+# Mantener Starship rápido.
+scan_timeout = 30
+command_timeout = 500
+
+
+# =============================================================================
+# FORMATO GENERAL
+# =============================================================================
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_commit\
+$git_state\
+$git_status\
+$package\
+$bun\
+$c\
+$cpp\
+$cmake\
+$meson\
+$buf\
+$cobol\
+$crystal\
+$daml\
+$dart\
+$deno\
+$dotnet\
+$elixir\
+$elm\
+$erlang\
+$fennel\
+$fortran\
+$gleam\
+$golang\
+$gradle\
+$haskell\
+$haxe\
+$java\
+$julia\
+$kotlin\
+$lua\
+$maven\
+$mojo\
+$nim\
+$nodejs\
+$ocaml\
+$odin\
+$opa\
+$perl\
+$php\
+$purescript\
+$python\
+$quarto\
+$raku\
+$red\
+$rlang\
+$ruby\
+$rust\
+$scala\
+$solidity\
+$swift\
+$typst\
+$vlang\
+$xmake\
+$zig\
+$custom\
+$docker_context\
+$helm\
+$terraform\
+$pulumi\
+$vagrant\
+$conda\
+$pixi\
+$nix_shell\
+$guix_shell\
+$spack\
+$aws\
+$gcloud\
+$azure\
+$openstack\
+$container\
+$cmd_duration\
+$status\
+$jobs\
+$memory_usage\
+$line_break\
+$character"""
+
+
+# =============================================================================
+# USER @ HOST
+# =============================================================================
+
+[username]
+show_always = true
+style_user = "bold lavender"
+style_root = "bold red"
+format = "[$user]($style)"
+
+
+[hostname]
+
+# Mostrar el hostname tanto local como remotamente.
+ssh_only = false
+
+# pc.example.com -> pc
+trim_at = "."
+
+# Sólo aparece cuando estás dentro de SSH.
+ssh_symbol = ""
+
+style = "bold mauve"
+
+# Resultado:
+#
+# local:
+#   fabricio@desktop:
+#
+# ssh:
+#   fabricio@󰣀 m70q:
+#
+format = "[@](overlay1)[$ssh_symbol$hostname]($style)[:](overlay1) "
+
+
+# =============================================================================
+# DIRECTORIO
+# =============================================================================
+
+[directory]
+style = "bold sapphire"
+read_only = ""
+read_only_style = "red"
+truncation_length = 100
+
+# Para administración de servidores prefiero saber realmente
+# dónde estoy y no truncar automáticamente al repo Git.
+truncate_to_repo = true
+truncation_symbol = "…/"
+
+home_symbol = "~"
+use_os_path_sep = false
+
+format = "[$path]($style)[$read_only]($read_only_style) "
+
+
+# =============================================================================
+# GIT
+# =============================================================================
+
+[git_branch]
+symbol = " "
+style = "bold mauve"
+
+format = "[$symbol$branch]($style) "
+
+truncation_length = 32
+truncation_symbol = "…"
+
+
+[git_commit]
+
+# Sólo interesa normalmente cuando estás en detached HEAD.
+only_detached = true
+
+commit_hash_length = 7
+
+# Mostrar tag cuando existe.
+tag_disabled = false
+tag_symbol = "  "
+
+style = "green"
+
+format = "[($hash$tag)]($style) "
+
+
+[git_state]
+style = "bold yellow"
+
+# Sólo aparece durante operaciones como:
+# REBASING
+# MERGING
+# CHERRY-PICKING
+# etc.
+format = "[$state( $progress_current/$progress_total)]($style) "
+
+
+[git_status]
+style = "overlay1"
+
+# Agrupar estado:
+#
+# [?2!1+3⇡1]
+#
+format = '([\[$all_status$ahead_behind\]]($style) )'
+
+conflicted = "[=${count}](red bold)"
+
+ahead = "[⇡${count}](green)"
+behind = "[⇣${count}](yellow)"
+
+diverged = "[⇕⇡${ahead_count}⇣${behind_count}](peach)"
+
+up_to_date = ""
+
+untracked = "[?${count}](yellow)"
+stashed = "[≡${count}](mauve)"
+modified = "[!${count}](peach)"
+staged = "[+${count}](green)"
+renamed = "[»${count}](blue)"
+deleted = "[✘${count}](red)"
+
+
+# =============================================================================
+# PACKAGE VERSION
+# =============================================================================
+
+[package]
+symbol = "󰏗 "
+style = "peach"
+
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# JAVASCRIPT / TYPESCRIPT
+# =============================================================================
+
+[nodejs]
+symbol = " "
+style = "green"
+format = "[$symbol$version]($style) "
+
+
+[bun]
+symbol = "bun "
+style = "rosewater"
+format = "[$symbol$version]($style) "
+
+
+[deno]
+symbol = "deno "
+style = "green"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# PYTHON
+# =============================================================================
+
+[python]
+symbol = " "
+style = "yellow"
+
+# Ejemplo:
+#  v3.13 (.venv)
+format = '[$symbol$version( \($virtualenv\))]($style) '
+
+
+# =============================================================================
+# RUST
+# =============================================================================
+
+[rust]
+symbol = " "
+style = "peach"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# GO
+# =============================================================================
+
+[golang]
+symbol = " "
+style = "sky"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# C / C++
+# =============================================================================
+
+[c]
+symbol = " "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+[cpp]
+
+# Actualmente el módulo C++ puede venir deshabilitado por defecto.
+disabled = false
+
+symbol = " "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+[cmake]
+symbol = "△ "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+[meson]
+symbol = "Meson "
+style = "blue"
+format = "[$symbol$project]($style) "
+
+
+[xmake]
+symbol = "△ "
+style = "green"
+format = "[$symbol$version]($style) "
+
+
+[buf]
+symbol = "Buf "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# FORTRAN / COBOL
+# =============================================================================
+
+[fortran]
+symbol = "F "
+style = "mauve"
+format = "[$symbol$version]($style) "
+
+
+[cobol]
+symbol = "COBOL "
+style = "sapphire"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# .NET
+# =============================================================================
+
+[dotnet]
+symbol = ".NET "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# JVM
+# =============================================================================
+
+[java]
+symbol = " "
+style = "red"
+format = "[$symbol$version]($style) "
+
+# Evita que Java aparezca sólo porque un proyecto Kotlin
+# tenga build.gradle.kts.
+detect_extensions = [
+  "java",
+  "class",
+  "jar"
+]
+
+detect_files = [
+  "pom.xml",
+  ".java-version"
+]
+
+detect_folders = []
+
+
+[kotlin]
+symbol = "K "
+style = "mauve"
+format = "[$symbol$version]($style) "
+
+
+[gradle]
+symbol = "Gradle "
+style = "teal"
+format = "[$symbol$version]($style) "
+
+
+[maven]
+symbol = "Maven "
+style = "maroon"
+format = "[$symbol$version]($style) "
+
+
+[scala]
+symbol = "Scala "
+style = "red"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# WEB / BACKEND
+# =============================================================================
+
+[php]
+symbol = " "
+style = "mauve"
+format = "[$symbol$version]($style) "
+
+
+[ruby]
+symbol = " "
+style = "red"
+format = "[$symbol$version]($style) "
+
+
+[perl]
+symbol = "Perl "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# LUA
+# =============================================================================
+
+[lua]
+symbol = " "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# APPLE
+# =============================================================================
+
+[swift]
+symbol = "Swift "
+style = "peach"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# DART
+# =============================================================================
+
+[dart]
+symbol = "Dart "
+style = "sky"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# BEAM
+# =============================================================================
+
+[elixir]
+symbol = "Ex "
+style = "mauve"
+format = "[$symbol$version]($style) "
+
+
+[erlang]
+symbol = " "
+style = "red"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# FUNCTIONAL
+# =============================================================================
+
+[elm]
+symbol = "Elm "
+style = "teal"
+format = "[$symbol$version]($style) "
+
+
+[haskell]
+symbol = "λ "
+style = "mauve"
+format = "[$symbol$version]($style) "
+
+
+[ocaml]
+symbol = "OCaml "
+style = "peach"
+format = "[$symbol$version]($style) "
+
+
+[purescript]
+symbol = "PureScript "
+style = "text"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# DATA / SCIENCE
+# =============================================================================
+
+[julia]
+symbol = "Julia "
+style = "mauve"
+format = "[$symbol$version]($style) "
+
+
+[rlang]
+symbol = "R "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+[quarto]
+symbol = "Quarto "
+style = "sky"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# OTROS LENGUAJES
+# =============================================================================
+
+[crystal]
+symbol = "Crystal "
+style = "rosewater"
+format = "[$symbol$version]($style) "
+
+
+[nim]
+symbol = "Nim "
+style = "yellow"
+format = "[$symbol$version]($style) "
+
+
+[zig]
+symbol = "Zig "
+style = "yellow"
+format = "[$symbol$version]($style) "
+
+
+[odin]
+symbol = "Odin "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+[mojo]
+symbol = "Mojo "
+style = "peach"
+format = "[$symbol$version]($style) "
+
+
+[gleam]
+symbol = "Gleam "
+style = "pink"
+format = "[$symbol$version]($style) "
+
+
+[fennel]
+disabled = false
+
+symbol = "Fennel "
+style = "green"
+format = "[$symbol$version]($style) "
+
+
+[haxe]
+symbol = "Haxe "
+style = "peach"
+format = "[$symbol$version]($style) "
+
+
+[solidity]
+symbol = "Sol "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+[typst]
+symbol = "Typst "
+style = "teal"
+format = "[$symbol$version]($style) "
+
+
+[vlang]
+symbol = "V "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+[raku]
+symbol = "Raku "
+style = "mauve"
+format = "[$symbol$version]($style) "
+
+
+[red]
+symbol = "Red "
+style = "red"
+format = "[$symbol$version]($style) "
+
+
+[daml]
+symbol = "Λ "
+style = "teal"
+format = "[$symbol$version]($style) "
+
+
+[opa]
+symbol = "OPA "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# LENGUAJES SIN MÓDULO NATIVO DE STARSHIP
+#
+# Estos módulos NO ejecutan programas.
+# Sólo comprueban extensiones/archivos, por lo que son ligeros.
+# =============================================================================
+
+[custom.typescript]
+description = "TypeScript"
+
+detect_extensions = [
+  "ts",
+  "tsx",
+  "mts",
+  "cts"
+]
+
+symbol = "TS "
+style = "blue"
+format = "[$symbol]($style) "
+
+
+[custom.shellscript]
+description = "Shell script"
+
+detect_extensions = [
+  "sh",
+  "bash",
+  "zsh",
+  "fish"
+]
+
+symbol = "sh "
+style = "green"
+format = "[$symbol]($style) "
+
+
+[custom.powershell]
+description = "PowerShell"
+
+detect_extensions = [
+  "ps1",
+  "psm1",
+  "psd1"
+]
+
+symbol = "pwsh "
+style = "blue"
+format = "[$symbol]($style) "
+
+
+[custom.sql]
+description = "SQL"
+
+detect_extensions = [
+  "sql"
+]
+
+symbol = "SQL "
+style = "yellow"
+format = "[$symbol]($style) "
+
+
+[custom.clojure]
+description = "Clojure"
+
+detect_extensions = [
+  "clj",
+  "cljs",
+  "cljc",
+  "edn"
+]
+
+detect_files = [
+  "deps.edn",
+  "project.clj"
+]
+
+symbol = "Clj "
+style = "green"
+format = "[$symbol]($style) "
+
+
+[custom.groovy]
+description = "Groovy"
+
+detect_extensions = [
+  "groovy",
+  "gvy",
+  "gy",
+  "gsh"
+]
+
+detect_files = [
+  "Jenkinsfile"
+]
+
+symbol = "Groovy "
+style = "teal"
+format = "[$symbol]($style) "
+
+
+[custom.assembly]
+description = "Assembly"
+
+detect_extensions = [
+  "asm",
+  "s",
+  "S"
+]
+
+symbol = "ASM "
+style = "overlay2"
+format = "[$symbol]($style) "
+
+
+[custom.cuda]
+description = "CUDA"
+
+detect_extensions = [
+  "cu",
+  "cuh"
+]
+
+symbol = "CUDA "
+style = "green"
+format = "[$symbol]($style) "
+
+
+[custom.fsharp]
+description = "F#"
+
+detect_extensions = [
+  "fs",
+  "fsi",
+  "fsx"
+]
+
+symbol = "F# "
+style = "blue"
+format = "[$symbol]($style) "
+
+
+[custom.visualbasic]
+description = "Visual Basic"
+
+detect_extensions = [
+  "vb"
+]
+
+symbol = "VB "
+style = "blue"
+format = "[$symbol]($style) "
+
+
+[custom.gdscript]
+description = "GDScript"
+
+detect_extensions = [
+  "gd"
+]
+
+detect_files = [
+  "project.godot"
+]
+
+symbol = "GDS "
+style = "sky"
+format = "[$symbol]($style) "
+
+
+[custom.batch]
+description = "Windows Batch"
+
+detect_extensions = [
+  "bat",
+  "cmd"
+]
+
+symbol = "cmd "
+style = "overlay2"
+format = "[$symbol]($style) "
+
+
+# =============================================================================
+# DOCKER
+# =============================================================================
+
+[docker_context]
+symbol = "󰡨 "
+style = "blue"
+
+format = "[$symbol$context]($style) "
+
+# Sólo mostrar contexto Docker cuando el directorio
+# realmente parezca un proyecto Docker.
+only_with_files = true
+
+
+# =============================================================================
+# KUBERNETES / HELM
+# =============================================================================
+
+[helm]
+symbol = "⎈ "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+
+[kubernetes]
+
+# Importante:
+#
+# Si tienes ~/.kube/config, Kubernetes puede terminar apareciendo
+# en prácticamente todos tus prompts.
+#
+# Por eso lo dejo preparado pero apagado.
+disabled = true
+
+symbol = "☸ "
+style = "blue"
+
+format = "[$symbol$context( :$namespace)]($style) "
+
+
+# =============================================================================
+# TERRAFORM / PULUMI / VAGRANT
+# =============================================================================
+
+[terraform]
+symbol = "󱁢 "
+style = "mauve"
+
+# No mostramos versión:
+# Terraform puede tardar más en calcularla debido a plugins.
+# Sólo workspace.
+format = "[$symbol$workspace]($style) "
+
+
+[pulumi]
+symbol = "Pulumi "
+style = "mauve"
+format = "[$symbol$stack]($style) "
+
+
+[vagrant]
+symbol = "Vagrant "
+style = "sapphire"
+format = "[$symbol$version]($style) "
+
+
+# =============================================================================
+# ENTORNOS
+# =============================================================================
+
+[conda]
+symbol = "Conda "
+style = "green"
+
+format = "[$symbol$environment]($style) "
+
+# No mostrar el environment "base".
+ignore_base = true
+
+
+[pixi]
+symbol = "Pixi "
+style = "yellow"
+
+format = "[$symbol$environment]($style) "
+
+
+[nix_shell]
+symbol = "Nix "
+style = "blue"
+
+format = "[$symbol$state( $name)]($style) "
+
+
+[guix_shell]
+symbol = "Guix "
+style = "yellow"
+
+format = "[$symbol]($style) "
+
+
+[spack]
+symbol = "Spack "
+style = "blue"
+
+format = "[$symbol$environment]($style) "
+
+
+# =============================================================================
+# CLOUD
+#
+# Preparados, pero desactivados para mantener el prompt limpio.
+# =============================================================================
+
+[aws]
+disabled = true
+
+symbol = "AWS "
+style = "yellow"
+
+format = "[$symbol$profile( :$region)]($style) "
+
+
+[gcloud]
+disabled = true
+
+symbol = "GCP "
+style = "blue"
+
+format = "[$symbol$project]($style) "
+
+
+[azure]
+disabled = true
+
+symbol = "Azure "
+style = "blue"
+
+format = "[$symbol$subscription]($style) "
+
+
+[openstack]
+disabled = true
+
+symbol = "OpenStack "
+style = "peach"
+
+format = "[$symbol$cloud( :$project)]($style) "
+
+
+# =============================================================================
+# CONTENEDORES
+# =============================================================================
+
+[container]
+
+# Aparece cuando el shell está dentro de un container.
+symbol = "⬢ "
+style = "red"
+
+format = "[$symbol$name]($style) "
+
+
+# =============================================================================
+# DURACIÓN DEL ÚLTIMO COMANDO
+# =============================================================================
+
+[cmd_duration]
+
+# Sólo aparecer para comandos >= 1.5 segundos.
+#
+# git status         -> nada
+# cargo build 4.2 s  -> t:4s
+#
+min_time = 1500
+
+show_milliseconds = false
+
+style = "overlay1"
+
+format = "[t:$duration]($style) "
+
+
+# =============================================================================
+# EXIT CODE
+# =============================================================================
+
+[status]
+disabled = false
+
+style = "bold red"
+
+symbol = "x:"
+
+# En éxito no mostramos nada.
+success_symbol = ""
+
+# Ejemplo:
+#
+# x:1
+# x:127
+#
+format = "[$symbol$status]($style) "
+
+
+# =============================================================================
+# BACKGROUND JOBS
+# =============================================================================
+
+[jobs]
+
+# Sólo aparece cuando existe al menos un job.
+threshold = 1
+
+# Mostrar siempre el número.
+number_threshold = 1
+
+symbol = ""
+
+style = "overlay1"
+
+# Ejemplo:
+#
+# bg:2
+#
+format = "[bg:$number]($style) "
+
+
+# =============================================================================
+# MEMORIA
+# =============================================================================
+
+[memory_usage]
+
+disabled = false
+
+# Sólo avisar cuando la RAM supera 90%.
+#
+# Muy útil en servidores y prácticamente invisible normalmente.
+threshold = 90
+
+symbol = ""
+
+style = "yellow"
+
+format = "[ram:$ram_pct]($style) "
+
+
+# =============================================================================
+# CHARACTER
+# =============================================================================
+
+[character]
+
+success_symbol = "[❯](bold mauve)"
+
+error_symbol = "[❯](bold red)"
+
+vimcmd_symbol = "[❮](bold green)"
+
+vimcmd_visual_symbol = "[❮](bold yellow)"
+
+vimcmd_replace_symbol = "[❮](bold red)"
+
+
+# =============================================================================
+# CATPPUCCIN MOCHA
+# =============================================================================
+
+[palettes.catppuccin_mocha]
+
+rosewater = "#f5e0dc"
+flamingo = "#f2cdcd"
+pink = "#f5c2e7"
+mauve = "#cba6f7"
+red = "#f38ba8"
+maroon = "#eba0ac"
+peach = "#fab387"
+yellow = "#f9e2af"
+green = "#a6e3a1"
+teal = "#94e2d5"
+sky = "#89dceb"
+sapphire = "#74c7ec"
+blue = "#89b4fa"
+lavender = "#b4befe"
+text = "#cdd6f4"
+subtext1 = "#bac2de"
+subtext0 = "#a6adc8"
+overlay2 = "#9399b2"
+overlay1 = "#7f849c"
+overlay0 = "#6c7086"
+surface2 = "#585b70"
+surface1 = "#45475a"
+surface0 = "#313244"
+base = "#1e1e2e"
+mantle = "#181825"
+crust = "#11111b"

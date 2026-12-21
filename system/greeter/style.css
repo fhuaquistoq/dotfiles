@@ -1,0 +1,75 @@
+window {
+  background: #11111b;
+  color: #cdd6f4;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+}
+
+.login-card {
+  padding: 30px 32px 32px;
+  border: 1px solid alpha(#b4befe, 0.3);
+  border-radius: 26px;
+  background: alpha(#181825, 0.93);
+  box-shadow: 0 16px 60px alpha(#11111b, 0.55);
+}
+
+.avatar {
+  padding: 3px;
+  border: 1px solid #cba6f7;
+  border-radius: 999px;
+  background: #313244;
+}
+
+.account {
+  color: #cdd6f4;
+  font-size: 25px;
+  font-weight: 650;
+}
+
+entry {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid #585b70;
+  border-radius: 12px;
+  background: #1e1e2e;
+  color: #cdd6f4;
+}
+
+entry:focus-within {
+  border-color: #cba6f7;
+  box-shadow: inset 0 0 0 1px #cba6f7;
+}
+
+entry placeholder {
+  color: #a6adc8;
+}
+
+.submit {
+  min-width: 44px;
+  padding: 0;
+  border-radius: 12px;
+  background: #cba6f7;
+  color: #11111b;
+}
+
+.submit:hover {
+  background: #f5c2e7;
+}
+
+.status {
+  color: #f38ba8;
+  font-size: 13px;
+}
+
+.session > button {
+  min-height: 34px;
+  padding: 1px 14px;
+  border: 1px solid alpha(#b4befe, 0.45);
+  border-radius: 18px;
+  background: #181825;
+  color: #b4befe;
+}
+
+.session > button:hover {
+  background: #313244;
+}

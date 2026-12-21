@@ -1,0 +1,332 @@
+# Noctalia — declarative config.
+# ~/.local/state/noctalia/settings.toml (written by the Settings UI / IPC)
+# overrides this file; keep both in agreement for theme and wallpaper.
+
+[accessibility]
+ui_scale = 1.20
+
+# ─── Theme ───────────────────────────────────────────────────────────────────
+# Single source of truth for colors: palettes/<Name>.json (active: Mocha). Every app below is
+# rendered from it by the templates, so editing only the hex values there
+# (same role names) re-themes the whole desktop.
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "Mocha"
+terminal_colors = "palette"
+
+    [theme.templates]
+    enable_builtin_templates = true
+    enable_community_templates = false
+    builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "qt", "kitty", "hyprland" ]
+
+    # Neovim: palette table read by the "ink" colorscheme (nvim/lua/ink).
+    [theme.templates.user.nvim]
+    input_path = "templates/nvim-palette.lua"
+    output_path = "~/.config/nvim/lua/ink/palette.lua"
+    enabled = true
+
+    [theme.templates.user.starship]
+    input_path = "templates/starship.toml"
+    output_path = "~/.config/starship.toml"
+    enabled = true
+
+    [theme.templates.user.fish]
+    input_path = "templates/fish-colors.fish"
+    output_path = "~/.config/fish/conf.d/palette.fish"
+    enabled = true
+
+    [theme.templates.user.firefox_chrome]
+    input_path = "templates/firefox-userChrome.css"
+    output_path = "~/.config/noctalia/generated/firefox/userChrome.css"
+    enabled = true
+
+    [theme.templates.user.firefox_content]
+    input_path = "templates/firefox-userContent.css"
+    output_path = "~/.config/noctalia/generated/firefox/userContent.css"
+    enabled = true
+
+    [theme.templates.user.brave]
+    input_path = "templates/brave-colors.json"
+    output_path = "~/.config/noctalia/generated/brave-colors.json"
+    post_hook = "python3 ~/.config/noctalia/scripts/brave-theme.py"
+    enabled = true
+
+# ─── Wallpaper ───────────────────────────────────────────────────────────────
+[wallpaper]
+enabled = true
+fill_mode = "crop"
+fill_color = "surface"
+directory = "~/media/images/wallpapers"
+transition_on_startup = false
+
+    [wallpaper.default]
+    path = "~/media/images/wallpapers/dotfiles-wallpaper.png"
+
+    [wallpaper.automation]
+    enabled = false
+
+# ─── Things never used ───────────────────────────────────────────────────────
+[desktop_widgets]
+enabled = false
+
+[lockscreen_widgets]
+enabled = false
+
+[dock]
+enabled = false
+
+[backdrop]
+enabled = false
+
+[weather]
+enabled = false
+
+[calendar]
+enabled = false
+
+[nightlight]
+enabled = false
+
+[hot_corners]
+enabled = false
+
+# ─── Shell ───────────────────────────────────────────────────────────────────
+[shell]
+clipboard_image_action_command = "swash --stdin --name \"swash-$(date +'%Y-%m-%d_%H:%M:%S').png\""
+launch_apps_as_systemd_services = true
+polkit_agent = true
+settings_show_advanced = true
+setup_wizard_enabled = false
+
+    [shell.greeter_sync]
+    auto_sync = false
+
+    [shell.panel]
+    open_near_click_control_center = true
+    session_placement = "floating"
+    session_position = "center"
+
+    [shell.screenshot]
+    copy_to_clipboard = false
+    pipe_command = "swash --stdin --name \"swash-$(date +'%Y-%m-%d_%H:%M:%S').png\""
+    pipe_to_command = true
+    save_to_file = false
+
+    [[shell.session.actions]]
+    action = "lock"
+    countdown_seconds = 0.0
+    enabled = true
+    shortcut = "1"
+    variant = "default"
+
+    [[shell.session.actions]]
+    action = "logout"
+    countdown_seconds = 0.0
+    enabled = true
+    shortcut = "2"
+    variant = "default"
+
+    [[shell.session.actions]]
+    action = "lock_and_suspend"
+    countdown_seconds = 3.0
+    enabled = true
+    shortcut = "3"
+    variant = "default"
+
+    [[shell.session.actions]]
+    action = "reboot"
+    countdown_seconds = 3.0
+    enabled = true
+    shortcut = "4"
+    variant = "default"
+
+    [[shell.session.actions]]
+    action = "shutdown"
+    countdown_seconds = 3.0
+    enabled = true
+    shortcut = "5"
+    variant = "destructive"
+
+# ─── Notifications ──────────────────────────────────────────────────────────
+[notification]
+width = 400
+offset_x = 18
+offset_y = 14
+background_opacity = 0.94
+border_color = "primary"
+border_width = 1.5
+colorize_icons = true
+
+[system.monitor]
+gpu_poll_seconds = 2
+
+# ─── Top bar ─────────────────────────────────────────────────────────────────
+# left: launcher · workspaces · open apps · modes
+# center: date and time
+# right: media · system stats · tray · connectivity · hardware · notifications · power
+[bar.default]
+position = "top"
+thickness = 34
+scale = 1.0
+padding = 8
+widget_spacing = 6
+margin_edge = 0
+margin_ends = 0
+radius = 0
+concave_edge_corners = false
+background_opacity = 1.0
+border = "outline_variant"
+border_width = 0.0
+shadow = false
+font_weight = 500
+color = "on_surface"
+capsule = false
+capsule_fill = "surface_container"
+capsule_radius = 8.0
+capsule_thickness = 0.74
+capsule_padding = 8
+hover_highlight = true
+start = [ "launcher", "workspaces", "taskbar", "group:modes", "media" ]
+center = [ "clock" ]
+end = [ "group:system", "tray", "group:connectivity", "group:hardware", "notifications", "session" ]
+
+    [[bar.default.capsule_group]]
+    id = "modes"
+    members = [ "monitor_mode", "keyboard_layout", "caffeine" ]
+    fill = "surface_container"
+    radius = 8.0
+    padding = 8.0
+    widget_spacing = 10
+
+    [[bar.default.capsule_group]]
+    id = "system"
+    members = [ "cpu", "ram", "gpu", "cpu_temp" ]
+    fill = "surface_container"
+    radius = 8.0
+    padding = 8.0
+    widget_spacing = 12
+
+    [[bar.default.capsule_group]]
+    id = "connectivity"
+    members = [ "network", "bluetooth" ]
+    fill = "surface_container"
+    radius = 8.0
+    padding = 8.0
+    widget_spacing = 10
+
+    [[bar.default.capsule_group]]
+    id = "hardware"
+    members = [ "brightness", "volume", "battery" ]
+    fill = "surface_container"
+    radius = 8.0
+    padding = 8.0
+    widget_spacing = 12
+
+# ─── Widgets ─────────────────────────────────────────────────────────────────
+# Accent (primary) only marks active states; everything else stays neutral.
+
+[widget.launcher]
+glyph = "layout-grid"
+color = "primary"
+
+[widget.workspaces]
+style = "regular"
+show_labels = true
+label_source = "id"
+pill_scale = 0.80
+active_pill_size = 2.2
+inactive_pill_size = 1.0
+focused_color = "primary"
+occupied_color = "tertiary"
+empty_color = "outline_variant"
+urgent_color = "error"
+capsule = true
+capsule_fill = "surface_container"
+
+[widget.taskbar]
+icon_scale = 0.9
+item_spacing = 6
+show_active_indicator = true
+active_indicator_color = "primary"
+inactive_opacity = 0.65
+group_by_workspace = false
+
+[widget.monitor_mode]
+type = "custom_button"
+glyph = "screen-share"
+tooltip = "Mirror / extend displays (Super+P)"
+
+    [widget.monitor_mode.actions]
+    left = "exec ~/.config/hypr/scripts/monitor-mode.sh toggle"
+
+[widget.keyboard_layout]
+show_glyph = true
+show_label = true
+display = "short"
+
+[widget.clock]
+format = "{:%a %d %b   %H:%M}"
+tooltip_format = "{:%A, %d de %B de %Y}"
+color = "on_surface"
+font_weight = 600
+
+[widget.media]
+hide_when_no_media = true
+title_scroll = "on_hover"
+max_length = 200
+capsule = true
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+visualization = "none"
+label_min_width = 30
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_used"
+visualization = "none"
+
+[widget.gpu]
+type = "sysmon"
+stat = "gpu_usage"
+visualization = "none"
+label_min_width = 30
+
+[widget.cpu_temp]
+type = "sysmon"
+stat = "cpu_temp"
+visualization = "none"
+
+[widget.tray]
+drawer = false
+hide_passive = true
+
+[widget.network]
+show_label = false
+
+[widget.bluetooth]
+show_label = false
+hide_when_adapter_off = false
+
+[widget.brightness]
+show_label = true
+
+[widget.volume]
+show_label = true
+mute_color = "error"
+
+[widget.battery]
+display_mode = "glyph"
+show_label = true
+warning_color = "error"
+
+[widget.notifications]
+capsule = true
+color = "secondary"
+
+[widget.session]
+glyph = "power"
+color = "error"
+capsule = true

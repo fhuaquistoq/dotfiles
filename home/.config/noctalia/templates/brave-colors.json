@@ -1,0 +1,9 @@
+{
+  "frame": "{{colors.surface.default.hex}}",
+  "toolbar": "{{colors.surface_container.default.hex}}",
+  "text": "{{colors.on_surface.default.hex}}",
+  "text_dim": "{{colors.on_surface_variant.default.hex}}",
+  "accent": "{{colors.primary.default.hex}}",
+  "field": "{{colors.surface.default.hex}}",
+  "hover": "{{colors.hover.default.hex}}"
+}

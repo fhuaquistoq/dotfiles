@@ -1,0 +1,10 @@
+bluez-utils
+cups
+cups-filters
+cups-pdf
+gutenprint
+meld
+seahorse
+system-config-printer
+tailscale
+ufw

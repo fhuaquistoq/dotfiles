@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+import argparse
+from contextlib import nullcontext
+import fcntl
+import hashlib
+import json
+import os
+import pwd
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+HOME = Path.home().resolve()
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "dotfiles"
+WALLPAPER = Path("media/images/wallpapers/dotfiles-wallpaper.png")
+SYSTEM_WALLPAPER = Path("/usr/share/wallpapers/cachyos-wallpapers/Dracula.png")
+PROFILE = Path(".config/hypr/config/monitor-local.lua")
+PROFILES = ("dev", "gaming", "extras")
+TEMPLATED = {
+    Path(".config/brave-flags.conf"), Path(".config/godot/editor_settings-4.8.tres"),
+    Path(".config/qt6ct/qt6ct.conf"),
+}
+
+
+def run(*args, **kwargs):
+    subprocess.run(args, cwd=ROOT, check=True, **kwargs)
+
+
+def save(path, data, mode=0o644):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        name = Path(tmp.name)
+        try:
+            tmp.write(data)
+            tmp.close()
+            name.chmod(mode)
+            name.replace(path)
+        finally:
+            name.unlink(missing_ok=True)
+
+
+def signature(data, mode):
+    return [hashlib.sha256(data).hexdigest(), mode]
+
+
+def inspect(path):
+    if not path.exists() and not path.is_symlink():
+        return None
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Se esperaba un archivo normal: {path}")
+    return path.read_bytes(), stat.S_IMODE(path.stat().st_mode)
+
+
+def home_path(relative):
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError(f"Ruta fuera de HOME: {relative}")
+    path = HOME / relative
+    for parent in path.parents:
+        if parent == HOME:
+            break
+        if parent.is_symlink():
+            raise ValueError(f"Directorio enlazado: {parent}")
+    return path
+
+
+def apply(dry_run, replace):
+    source = ROOT / "home"
+    files = {p.relative_to(source): p for p in source.rglob("*") if p.is_file()}
+    seeds = set(map(Path, (ROOT / "seeds.txt").read_text().splitlines()))
+    local_wallpaper = ROOT / "local/wallpaper.png"
+    if local_wallpaper.is_file() or SYSTEM_WALLPAPER.is_file():
+        files[WALLPAPER] = local_wallpaper if local_wallpaper.is_file() else SYSTEM_WALLPAPER
+    else:
+        raise ValueError("Instala cachyos-wallpapers o añade local/wallpaper.png.")
+    monitor = ROOT / "local/monitor.lua"
+    if monitor.is_file():
+        files[PROFILE] = monitor
+
+    lock = nullcontext()
+    if not dry_run:
+        STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
+        lock = (STATE / "lock").open("a")
+    with lock as handle:
+        if handle is not None:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        ledger = STATE / "applied.json"
+        previous = json.loads(ledger.read_text()) if ledger.exists() else {}
+        next_state = {}
+        changes = []
+        conflicts = []
+        for relative in sorted(files.keys() | set(map(Path, previous))):
+            path = home_path(relative)
+            current = inspect(path)
+            if relative in seeds and current is not None:
+                continue
+            old = previous.get(str(relative))
+            desired = inspect(files[relative]) if relative in files else None
+            if relative in TEMPLATED and desired is not None:
+                data, mode = desired
+                desired = data.replace(b"@HOME@", os.fsencode(HOME)), mode
+            if desired is not None and relative not in seeds:
+                next_state[str(relative)] = signature(*desired)
+            if current == desired:
+                continue
+            if current is not None and signature(*current) != old and not replace:
+                conflicts.append(relative)
+            else:
+                changes.append((relative, path, current, desired))
+        if conflicts:
+            raise ValueError("Hay cambios locales sin integrar:\n  " + "\n  ".join(map(str, conflicts))
+                             + "\nUsa capture o revisa los archivos y ejecuta apply --replace.")
+        for relative, _, current, desired in changes:
+            action = "Retirar" if desired is None else "Actualizar" if current else "Crear"
+            print(f"{action} {relative}")
+        if dry_run:
+            return
+        backup = None
+        for relative, path, current, desired in changes:
+            if inspect(path) != current:
+                raise ValueError(f"{path} cambió durante la aplicación. Vuelve a ejecutar apply.")
+            if current is not None:
+                if backup is None:
+                    backup_root = STATE / "backups"
+                    backup_root.mkdir(exist_ok=True, mode=0o700)
+                    backup = Path(tempfile.mkdtemp(prefix="apply-", dir=backup_root))
+                    print(f"Respaldo: {backup}", flush=True)
+                save(backup / relative, *current)
+            if desired is None:
+                path.unlink()
+            else:
+                save(path, *desired)
+        save(ledger, (json.dumps(next_state, indent=2) + "\n").encode(), 0o600)
+        for directory in ("downloads", "documents", "media/music", "media/images", "media/videos", "dev"):
+            home_path(Path(directory)).mkdir(exist_ok=True, parents=True)
+        icons = HOME / ".local/share/icons/Bibata-Modern-Ice"
+        defaults = Path("/etc/skel/.local/share/icons/Bibata-Modern-Ice")
+        if defaults.is_dir() and not icons.exists():
+            shutil.copytree(defaults, icons, symlinks=True)
+        if not (HOME / ".config/noctalia/generated/brave-theme/manifest.json").is_file():
+            run(sys.executable, HOME / ".config/noctalia/scripts/brave-theme.py")
+
+
+def capture(paths):
+    seeds = (ROOT / "seeds.txt").read_text().splitlines()
+    updates = []
+    for name in paths:
+        relative = Path(name)
+        source = home_path(relative)
+        target = ROOT / "home" / relative
+        if name in seeds or str(relative) in seeds or inspect(target) is None:
+            raise ValueError(f"capture requiere un archivo gestionado de home/: {name}")
+        current = inspect(source)
+        if current is None:
+            raise ValueError(f"Falta el archivo: {source}")
+        data, mode = current
+        if relative in TEMPLATED:
+            data = data.replace(os.fsencode(HOME), b"@HOME@")
+        updates.append((target, data, mode))
+    for target, data, mode in updates:
+        save(target, data, mode)
+    run("git", "diff", "--stat", "--", "home")
+
+
+def packages(profiles):
+    info = Path("/etc/os-release").read_text().splitlines()
+    if "ID=cachyos" not in info:
+        raise ValueError("La instalación de paquetes requiere CachyOS.")
+    names = set()
+    for profile in ("desktop", *profiles):
+        if profile not in ("desktop", *PROFILES):
+            raise ValueError(f"Perfil de paquetes desconocido: {profile}")
+        names.update((ROOT / f"packages/{profile}.txt").read_text().split())
+    run("sudo", "pacman", "-Syu", "--needed", "--", *sorted(names))
+
+
+def pull():
+    status = subprocess.check_output(("git", "status", "--porcelain"), cwd=ROOT)
+    if status:
+        raise ValueError("Guarda tus cambios en Git antes de sincronizar.")
+    run("git", "pull", "--ff-only")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Dotfiles de CachyOS, Hyprland y Noctalia")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("apply", "bootstrap"):
+        command = commands.add_parser(name)
+        command.add_argument("--replace", action="store_true", help="respalda y reemplaza archivos locales")
+        if name == "apply":
+            command.add_argument("--dry-run", action="store_true")
+    for name in ("bootstrap", "packages", "update"):
+        command = commands.choices.get(name) or commands.add_parser(name)
+        command.add_argument("profiles", nargs="*", metavar="PERFIL", help="dev, gaming, extras")
+    commands.add_parser("sync")
+    commands.add_parser("shell", help="configura Fish como shell de inicio")
+    commands.add_parser("capture").add_argument("paths", nargs="+", metavar="RUTA_RELATIVA_A_HOME")
+    login = commands.add_parser("login")
+    login.add_argument("--stock", action="store_true", help="usa el greeter oficial")
+    login.add_argument("--wallpaper", type=Path, default=HOME / WALLPAPER)
+    args = parser.parse_args()
+    if os.geteuid() == 0:
+        parser.error("Ejecuta dotfiles con tu usuario normal.")
+    if args.command in ("sync", "update"):
+        pull()
+    if args.command in ("apply", "sync", "update"):
+        apply(getattr(args, "dry_run", False), getattr(args, "replace", False))
+    if args.command in ("packages", "bootstrap", "update"):
+        packages(args.profiles)
+    if args.command == "bootstrap":
+        apply(False, args.replace)
+    if args.command == "capture":
+        capture(args.paths)
+    if args.command == "shell":
+        run("chsh", "-s", "/usr/bin/fish", pwd.getpwuid(os.getuid()).pw_name)
+    if args.command == "login":
+        run("sudo", "/usr/bin/python3", "-I", ROOT / "system/install-login.py",
+            "stock" if args.stock else "mocha", str(args.wallpaper.expanduser().resolve()),
+            pwd.getpwuid(os.getuid()).pw_name)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))

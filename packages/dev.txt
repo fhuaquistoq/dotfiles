@@ -1,0 +1,11 @@
+bun
+composer
+godot
+go
+mise
+nodejs
+npm
+php
+rust
+tree-sitter-cli
+uv

@@ -1,0 +1,14 @@
+.config/btop/themes/noctalia.theme
+.config/fish/conf.d/palette.fish
+.config/gtk-3.0/noctalia.css
+.config/gtk-4.0/noctalia.css
+.config/hypr/noctalia.lua
+.config/kdeglobals
+.config/kitty/themes/noctalia.conf
+.config/noctalia/generated/brave-colors.json
+.config/nvim/lua/ink/palette.lua
+.config/qt5ct/colors/noctalia.conf
+.config/qt6ct/colors/noctalia.conf
+.config/starship.toml
+.config/noctalia/generated/firefox/userChrome.css
+.config/noctalia/generated/firefox/userContent.css
