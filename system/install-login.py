@@ -14,6 +14,16 @@ ASSETS = CONFIG.parent / "mocha"
 WRAPPER = "/usr/bin/noctalia-greeter-session"
 MOCHA = f"env NOCTALIA_GREETER_BIN={ASSETS}/launch {WRAPPER}"
 DISPLAY_MANAGER = Path("/etc/systemd/system/display-manager.service")
+# GNOME Keyring: unlock it with the login password and keep both passwords in step.
+KEYRING = {
+    Path("/etc/pam.d/greetd"): (
+        ("auth", "auth       optional     pam_gnome_keyring.so"),
+        ("session", "session    optional     pam_gnome_keyring.so auto_start"),
+    ),
+    Path("/etc/pam.d/passwd"): (
+        ("password", "password   optional     pam_gnome_keyring.so"),
+    ),
+}
 
 
 def replace(path, data, mode):
@@ -44,6 +54,26 @@ def update_config(original, command):
     return result
 
 
+def update_pam(original, rules):
+    missing = [line for kind, line in rules
+               if not re.search(rf"(?m)^[ \t]*-?{kind}[ \t].*\bpam_gnome_keyring\.so\b", original)]
+    if not missing:
+        return original
+    return original.rstrip("\n") + "\n" + "\n".join(missing) + "\n"
+
+
+def enable_keyring():
+    edits = [(path, path.read_text(), rules) for path, rules in KEYRING.items()]
+    for path, original, rules in edits:
+        result = update_pam(original, rules)
+        if result == original:
+            continue
+        backup = path.with_name(path.name + ".before-dotfiles")
+        if not backup.exists():
+            shutil.copy2(path, backup)
+        replace(path, result.encode(), path.stat().st_mode & 0o777)
+
+
 def install(mode, wallpaper, username):
     if os.geteuid() != 0:
         raise ValueError("Ejecuta ./dotfiles login como usuario normal.")
@@ -52,6 +82,9 @@ def install(mode, wallpaper, username):
     if not os.access(WRAPPER, os.X_OK):
         raise ValueError("Falta noctalia-greeter. Ejecuta ./dotfiles packages.")
     pwd.getpwnam("greeter")
+    if not any(Path(root, "pam_gnome_keyring.so").is_file()
+               for root in ("/usr/lib/security", "/lib/security")):
+        raise ValueError("Falta gnome-keyring. Ejecuta ./dotfiles packages.")
     original = CONFIG.read_text()
     result = update_config(original, MOCHA if mode == "mocha" else WRAPPER)
     subprocess.run(["systemd-tmpfiles", "--create", "noctalia-greeter.conf"], check=True)
@@ -83,6 +116,7 @@ def install(mode, wallpaper, username):
     except subprocess.CalledProcessError:
         replace(CONFIG, original.encode(), permissions)
         raise
+    enable_keyring()
     print("Login configurado para el próximo arranque.")
 
 
