@@ -61,15 +61,32 @@ entry placeholder {
   font-size: 13px;
 }
 
-.session > button {
+.session button {
   min-height: 34px;
   padding: 1px 14px;
+  color: #b4befe;
+  box-shadow: none;
+}
+
+.session .current {
   border: 1px solid alpha(#b4befe, 0.45);
   border-radius: 18px;
   background: #181825;
-  color: #b4befe;
 }
 
-.session > button:hover {
+.choices {
+  padding: 6px;
+  border: 1px solid alpha(#b4befe, 0.3);
+  border-radius: 16px;
+  background: #181825;
+}
+
+.choices button {
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.session button:hover {
   background: #313244;
 }

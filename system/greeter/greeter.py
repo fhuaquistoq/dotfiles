@@ -84,7 +84,9 @@ class Artwork(Gtk.Widget):
         width, height = self.get_width(), self.get_height()
         bounds = rectangle(0, 0, width, height)
         if self.portrait:
-            snapshot.push_rounded_clip(Gsk.RoundedRect().init_from_rect(bounds, width / 2))
+            circle = Gsk.RoundedRect()
+            circle.init_from_rect(bounds, width / 2)
+            snapshot.push_rounded_clip(circle)
         else:
             snapshot.push_clip(bounds)
         if self.dimmed:
@@ -119,11 +121,13 @@ class Login(Gtk.ApplicationWindow):
         self.authenticated = False
         self.response_needed = False
         self.busy = False
+        self.size = (0, 0)
 
         self.set_decorated(False)
         self.set_default_size(1100, 690)
         if not options.windowed:
             self.fullscreen()
+            self.connect("realize", lambda _: self.get_surface().connect("layout", self.hold_size))
 
         wallpaper = Gdk.Texture.new_from_filename(str(options.wallpaper))
         avatar_path = ASSETS / "avatar.png"
@@ -157,7 +161,7 @@ class Login(Gtk.ApplicationWindow):
                                input_purpose=Gtk.InputPurpose.PASSWORD, width_chars=22)
         self.entry.connect("activate", self.submit)
         row.append(self.entry)
-        self.enter = Gtk.Button(icon_name="go-next-symbolic", tooltip_text="Iniciar sesión")
+        self.enter = Gtk.Button(icon_name="go-next-symbolic")
         self.enter.update_property([Gtk.AccessibleProperty.LABEL], ["Iniciar sesión"])
         self.enter.add_css_class("submit")
         self.enter.connect("clicked", self.submit)
@@ -167,20 +171,13 @@ class Login(Gtk.ApplicationWindow):
         self.status.set_visible(False)
         self.form.append(self.status)
 
-        labels = [name for _, name, _ in self.session_entries]
-        self.session = Gtk.DropDown.new_from_strings(labels or ["Sin sesiones disponibles"])
-        self.session.set_sensitive(bool(labels))
-        self.session.update_property([Gtk.AccessibleProperty.LABEL], ["Gestor de ventanas"])
-        self.session.set_tooltip_text("Cambiar gestor de ventanas")
-        self.session.add_css_class("session")
-        self.session.set_halign(Gtk.Align.CENTER)
-        self.session.set_valign(Gtk.Align.END)
-        self.session.set_margin_bottom(28)
-        overlay.add_overlay(self.session)
+        self.build_session_picker(overlay)
 
         self.form.set_visible(False)
         self.session.set_visible(False)
 
+        # Popups freeze the greeter compositor: it never configures them. That
+        # rules out drop-downs, tooltips and the entry's context menu.
         press = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
         press.connect("pressed", self.pointer_pressed)
         overlay.add_controller(press)
@@ -188,17 +185,71 @@ class Login(Gtk.ApplicationWindow):
         keys.connect("key-pressed", self.key_pressed)
         self.add_controller(keys)
 
+    def hold_size(self, _surface, width, height):
+        # The greeter compositor reports neither the fullscreen state nor the
+        # logical output size, so with fractional scaling GTK would shrink the
+        # window on its next relayout. Keep the size the compositor gave us.
+        size = max(width, self.size[0]), max(height, self.size[1])
+        if size != self.size:
+            self.size = size
+            self.background.set_size_request(*size)
+
+    def build_session_picker(self, overlay):
+        labels = [name for _, name, _ in self.session_entries]
+        self.selected = 0
+        self.session = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
+                               halign=Gtk.Align.CENTER, valign=Gtk.Align.END)
+        self.session.add_css_class("session")
+        self.session.set_sensitive(bool(labels))
+        self.session.set_margin_bottom(28)
+        overlay.add_overlay(self.session)
+
+        self.choices = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, visible=False)
+        self.choices.add_css_class("choices")
+        self.session.append(self.choices)
+        for index, label in enumerate(labels):
+            choice = Gtk.Button(label=label)
+            choice.connect("clicked", self.select_session, index)
+            self.choices.append(choice)
+
+        toggle = Gtk.Button(halign=Gtk.Align.CENTER)
+        toggle.add_css_class("current")
+        toggle.update_property([Gtk.AccessibleProperty.LABEL], ["Gestor de ventanas"])
+        toggle.connect("clicked", lambda _: self.choices.set_visible(not self.choices.get_visible()))
+        self.session.append(toggle)
+        content = Gtk.Box(spacing=8)
+        toggle.set_child(content)
+        self.current = Gtk.Label(label=labels[0] if labels else "Sin sesiones disponibles")
+        content.append(self.current)
+        content.append(Gtk.Image(icon_name="pan-down-symbolic"))
+
+    def select_session(self, _button, index):
+        self.selected = index
+        self.current.set_text(self.session_entries[index][1])
+        self.choices.set_visible(False)
+        self.entry.grab_focus()
+
     def pointer_pressed(self, gesture, *_args):
+        if gesture.get_current_button() == Gdk.BUTTON_SECONDARY:
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
         if not self.revealed:
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)
             self.reveal()
 
-    def key_pressed(self, _controller, key, *_args):
+    def key_pressed(self, _controller, key, _code, state):
         if not self.revealed:
             self.reveal()
             return True
-        if key == Gdk.KEY_Escape and self.entry.has_focus() and not self.busy:
+        shift = state & Gdk.ModifierType.SHIFT_MASK
+        if key == Gdk.KEY_Menu or (key == Gdk.KEY_F10 and shift):
+            return True
+        # Focus sits on the text widget inside the entry, never on the entry itself.
+        focus = self.get_focus()
+        typing = focus is not None and focus.is_ancestor(self.entry)
+        if key == Gdk.KEY_Escape and typing and not self.busy:
             self.entry.set_text("")
+            self.message("")
+            self.choices.set_visible(False)
             self.revealed = False
             self.form.set_visible(False)
             self.session.set_visible(False)
@@ -240,7 +291,7 @@ class Login(Gtk.ApplicationWindow):
         self.form.set_sensitive(False)
         self.session.set_sensitive(False)
         if kind == "start_session":
-            _, _, command = self.session_entries[self.session.get_selected()]
+            _, _, command = self.session_entries[self.selected]
             fields = {"cmd": command, "env": []}
 
         def run(first_response):
