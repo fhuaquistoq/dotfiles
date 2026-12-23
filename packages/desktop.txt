@@ -12,6 +12,8 @@ fish
 fuse2
 git
 gnome-keyring
+libsecret
+seahorse
 greetd
 gtk4
 lazygit
