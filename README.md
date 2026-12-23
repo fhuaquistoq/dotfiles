@@ -41,6 +41,18 @@ En el otro equipo, usa `./dotfiles sync` para hacer un pull fast-forward y aplic
 
 Noctalia genera los archivos de tema listados en `seeds.txt`. Se copian cuando faltan. Para sincronizar cambios de colores, edita las paletas o plantillas de `home/.config/noctalia/`. La interfaz de Noctalia guarda preferencias locales en `~/.local/state/noctalia/settings.toml`, que puede prevalecer sobre el TOML compartido. Pasa al TOML los ajustes que quieras compartir y revisa los valores correspondientes en el estado local.
 
+### Teclado y audio
+
+| Acción | Atajo | Barra |
+| --- | --- | --- |
+| Alternar teclado latam / us | `Super+K` | Clic en el indicador de idioma |
+| Siguiente salida de audio | `Super+O` | Clic derecho en el volumen |
+| Elegir la salida en una lista | `Super+Shift+O` | Clic izquierdo abre el panel de audio |
+| Siguiente micrófono | `Super+I` | Clic derecho en el micrófono |
+| Elegir el micrófono en una lista | `Super+Shift+I` | Clic izquierdo abre el panel de audio |
+
+Los cambios de audio incluyen HDMI, USB, Bluetooth conectado y los puertos internos del portátil. La distribución inicial es la primera de `kb_layout` en `home/.config/hypr/config/inputs.lua`. La barra solo muestra las baterías `BAT0` y `BAT1`. Si tu portátil usa otro nombre (`ls /sys/class/power_supply`), cámbialo en `[widget.battery]`.
+
 ### Tema de Firefox
 
 Abre Firefox una vez y localiza el perfil activo en `about:profiles`. En el subdirectorio `chrome` de ese perfil, enlaza `userChrome.css` y `userContent.css` a los archivos del mismo nombre en `~/.config/noctalia/generated/firefox/`. Si el perfil ya contiene esos archivos, guarda una copia antes de sustituirlos. Activa `toolkit.legacyUserProfileCustomizations.stylesheets` en `about:config` y reinicia Firefox.

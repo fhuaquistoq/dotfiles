@@ -1,6 +1,7 @@
 local mainMod = "SUPER"
 local noctCall = "noctalia msg "
 local stepCmd = os.getenv("HOME") .. "/.config/hypr/scripts/step.sh "
+local audioCmd = os.getenv("HOME") .. "/.config/hypr/scripts/audio-device.py "
 local launchPrefix = "uwsm app -- " -- if you are not using UWSM, make this empty (e.g. "")
 
 -- Bind digits by physical keycode so Shift+N works on any layout (latam: Shift+1 = "!").
@@ -98,6 +99,15 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(stepCmd .. "volume up"),   { loc
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(stepCmd .. "volume down"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(noctCall .. "volume-mute"), { locked = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(noctCall .. "mic-mute"),    { locked = true })
+
+-- Audio devices: O = output, I = input; add SHIFT to pick from a list
+hl.bind(mainMod .. " + O",         hl.dsp.exec_cmd(audioCmd .. "output next"))
+hl.bind(mainMod .. " + I",         hl.dsp.exec_cmd(audioCmd .. "input next"))
+hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd(audioCmd .. "output menu"))
+hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd(audioCmd .. "input menu"))
+
+-- Keyboard layout (latam <-> us)
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(noctCall .. "keyboard-layout-cycle"))
 
 -- Media
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd(noctCall .. "media toggle"),   { locked = true })

@@ -3,7 +3,7 @@
 hl.config({
     input = {
         -- sensitivity = -0.25,
-        kb_layout = "latam",
+        kb_layout = "latam,us", -- first one is active at login; Super+K or the bar button switches
         numlock_by_default = true,
         accel_profile = "flat",
         natural_scroll = false, -- mouse

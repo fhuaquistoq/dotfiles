@@ -217,7 +217,7 @@ end = [ "group:system", "tray", "group:connectivity", "group:hardware", "notific
 
     [[bar.default.capsule_group]]
     id = "hardware"
-    members = [ "brightness", "volume", "battery" ]
+    members = [ "brightness", "volume", "microphone", "battery", "battery_alt" ]
     fill = "surface_container"
     radius = 8.0
     padding = 8.0
@@ -313,11 +313,36 @@ hide_when_adapter_off = false
 [widget.brightness]
 show_label = true
 
+# Left: audio panel. Right: next device. Middle: mute.
 [widget.volume]
 show_label = true
 mute_color = "error"
 
+    [widget.volume.actions]
+    right = "exec ~/.config/hypr/scripts/audio-device.py output next"
+    middle = "volume-mute"
+
+[widget.microphone]
+type = "volume"
+device = "input"
+show_label = false
+mute_color = "error"
+
+    [widget.microphone.actions]
+    right = "exec ~/.config/hypr/scripts/audio-device.py input next"
+    middle = "mic-mute"
+
+# Laptop batteries only: "auto" would show the mouse battery on a desktop.
+# Firmware names the battery BAT0 or BAT1; a missing one stays hidden.
 [widget.battery]
+device = "BAT0"
+display_mode = "glyph"
+show_label = true
+warning_color = "error"
+
+[widget.battery_alt]
+type = "battery"
+device = "BAT1"
 display_mode = "glyph"
 show_label = true
 warning_color = "error"
