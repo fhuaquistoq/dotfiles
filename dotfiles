@@ -72,10 +72,13 @@ def apply(dry_run, replace):
     files = {p.relative_to(source): p for p in source.rglob("*") if p.is_file()}
     seeds = set(map(Path, (ROOT / "seeds.txt").read_text().splitlines()))
     local_wallpaper = ROOT / "local/wallpaper.png"
-    if local_wallpaper.is_file() or SYSTEM_WALLPAPER.is_file():
-        files[WALLPAPER] = local_wallpaper if local_wallpaper.is_file() else SYSTEM_WALLPAPER
+    bundled_wallpaper = ROOT / "assets/wallpaper.png"
+    for wallpaper in (local_wallpaper, bundled_wallpaper, SYSTEM_WALLPAPER):
+        if wallpaper.is_file():
+            files[WALLPAPER] = wallpaper
+            break
     else:
-        raise ValueError("Instala cachyos-wallpapers o añade local/wallpaper.png.")
+        raise ValueError("Recupera assets/wallpaper.png, añade local/wallpaper.png o instala cachyos-wallpapers.")
     monitor = ROOT / "local/monitor.lua"
     if monitor.is_file():
         files[PROFILE] = monitor
